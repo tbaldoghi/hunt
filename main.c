@@ -1,6 +1,7 @@
 #define SDL_MAIN_USE_CALLBACKS 1  /* use the callbacks instead of main() */
 
 #include <stdio.h>
+#include <string.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -8,6 +9,8 @@
 #include "framework/font.h"
 #include "framework/image.h"
 #include "framework/graphics.h"
+#include "framework/util.h"
+#include "framework/text.h"
 #include "board.h"
 #include "player.h"
 
@@ -18,40 +21,26 @@
 #define VIEWPORT_HEIGHT 180
 
 static SDL_Texture *texture = NULL;
-static SDL_Texture *character_texture = NULL;
+Image character;
+Text inventoryText;
+Text castNetText;
+Text stoneText;
+Text antidoteText;
+Text whipText;
 SDL_Texture *text_border_texture = NULL;
 
 SDL_Texture *textures[8][8];
 
 /* This function runs once at startup. */
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
-  SDL_Color color = { 255, 255, 255, SDL_ALPHA_OPAQUE };
-  SDL_Surface *text = NULL;
-
   app_base_init(TITLE, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 
-  /* Create the text */
-  text = TTF_RenderText_Solid(font, "Hello Font!", 0, color);
-
-  if (text) {
-      texture = SDL_CreateTextureFromSurface(renderer, text);
-      SDL_DestroySurface(text);
-  }
-
-  if (!texture) {
-      SDL_Log("Couldn't create text: %s\n", SDL_GetError());
-      return SDL_APP_FAILURE;
-  }
-
   add_image("character", "character.png");
-  character_texture = find_image("character").texture;
-
-  // load_texture(&character_texture, "character.png");
+  character = find_image("character");
 
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
       char *fileName;
-      //SDL_Texture *texture = NULL;
 
       if (j % 2 == 0) {
         if (i % 2 == 0) {
@@ -67,24 +56,32 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
         }
       }
 
-      char imageName[10];
+      char imageName[12];
 
-      snprintf(imageName, 10, "tile_%d_%d", i, j);
-      add_image(imageName, fileName);
+      snprintf(imageName, 12, "tile_%d_%d", i, j);
 
-      //load_texture(&texture, fileName);
+      char *name = strcopy_safe(imageName);
 
-     // printf("find image, %s\n", find_image(imageName).name);
-      //printf("find image, %d\n", find_image(imageName).texture);
+      add_image(name, fileName);
 
-      //textures[i][j] = texture;
-      //printf("%s\n", fileName);
-      //printf("%s\n", imageName);
-      //printf("%s\n", find_image(imageName).name);
-      // printf("%d\n", find_image(imageName).texture);
-      textures[i][j] = find_image(imageName).texture;
+      textures[i][j] = find_image(name).texture;
+
+      //SDL_free(name);
     }
   }
+
+  add_text("inventory_title", "Inventory");
+  inventoryText = find_text("inventory_title");
+  add_text("inventory_cast_net", "Cast net: 1");
+  castNetText = find_text("inventory_cast_net");
+  add_text("inventory_stone", "Stone: 2");
+  stoneText = find_text("inventory_stone");
+  add_text("inventory_antidote", "Antidote: 2");
+  antidoteText = find_text("inventory_antidote");
+  add_text("inventory_whip", "Whip: 1");
+  whipText = find_text("inventory_whip");
+
+  update_text("inventory_stone", "Idk");
 
   create_board();
 
@@ -126,14 +123,35 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     }
   }
 
-  SDL_FRect character_dst;
+  character.dst.x = ((int)character.dst.w + 2) * player.positionX + 73;
+  character.dst.y = ((int)character.dst.h + 2) * player.positionY + 3;
 
-  SDL_GetTextureSize(character_texture, &character_dst.w, &character_dst.h);
+  SDL_RenderTexture(renderer, character.texture, NULL, &character.dst);
 
-  character_dst.x = 22 * player.positionX + 73;
-  character_dst.y = 22 * player.positionY + 3;
+  inventoryText.dst.x = 256;
+  inventoryText.dst.y = 2;
 
-  SDL_RenderTexture(renderer, character_texture, NULL, &character_dst);
+  SDL_RenderTexture(renderer, inventoryText.texture, NULL, &inventoryText.dst);
+
+  castNetText.dst.x = 256;
+  castNetText.dst.y = 2 + 16;
+
+  SDL_RenderTexture(renderer, castNetText.texture, NULL, &castNetText.dst);
+
+  stoneText.dst.x = 256;
+  stoneText.dst.y = 2 + (16 * 2);
+
+  SDL_RenderTexture(renderer, stoneText.texture, NULL, &stoneText.dst);
+
+  antidoteText.dst.x = 256;
+  antidoteText.dst.y = 2 + (16 * 3);
+
+  SDL_RenderTexture(renderer, antidoteText.texture, NULL, &antidoteText.dst);
+  
+  whipText.dst.x = 256;
+  whipText.dst.y = 2 + (16 * 4);
+
+  SDL_RenderTexture(renderer, whipText.texture, NULL, &whipText.dst);
 
   draw_end(renderer);
 
@@ -144,4 +162,5 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 void SDL_AppQuit(void *appstate, SDL_AppResult result) {
   font_close();
   image_close();
+  text_close();
 }

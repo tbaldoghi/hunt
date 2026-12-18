@@ -24,6 +24,8 @@ PRIVATE
   framework/image.h
   framework/graphics.c
   framework/graphics.h
+  framework/text.c
+  framework/text.h
 )
 
 target_link_libraries(hunt SDL3_ttf::SDL3_ttf SDL3_image::SDL3_image SDL3::SDL3)

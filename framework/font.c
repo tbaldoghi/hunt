@@ -1,6 +1,8 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include "util.h"
 
+#define SIZE 12
+
 extern TTF_Font *font = NULL;
 
 SDL_AppResult font_init() {
@@ -10,7 +12,7 @@ SDL_AppResult font_init() {
     return SDL_APP_FAILURE;
   }
 
-  font = TTF_OpenFont("calibri.ttf", 12);
+  font = TTF_OpenFont("calibri.ttf", SIZE);
 
   if (!font) {
     error_message("Couldn't load font: %s\n");
@@ -18,7 +20,7 @@ SDL_AppResult font_init() {
     return SDL_APP_FAILURE;
   }
 
-  return SDL_APP_CONTINUE;  
+  return SDL_APP_CONTINUE;
 }
 
 void font_close() {

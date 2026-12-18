@@ -1,7 +1,6 @@
 typedef struct {
   char *name;
-  int width;
-  int height;
+  SDL_FRect dst;
   SDL_Texture *texture;
 } Image;
 

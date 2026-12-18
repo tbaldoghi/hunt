@@ -1,9 +1,9 @@
 typedef struct {
-  int net;
+  int castNet;
   int stone;
   int antidote;
   int whip;
-  int scroll;
+  // int scroll;
 } Inventory;
 
 Inventory inventory = { 0, 0, 0, 0, 0 };

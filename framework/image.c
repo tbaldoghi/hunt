@@ -7,8 +7,7 @@
 
 typedef struct {
   char *name;
-  int width;
-  int height;
+  SDL_FRect dst;
   SDL_Texture *texture;
 } Image;
 
@@ -24,9 +23,6 @@ SDL_AppResult load_texture(Image *image, char *file_name) {
   }
 
   image->texture = SDL_CreateTextureFromSurface(renderer, image_surface);
-
-  printf("%s\n", file_name);
-  printf("%d\n", image->texture);
 
   if (!image->texture) {
     error_message("Couldn't load texture: %s\n");
@@ -54,22 +50,18 @@ int next_index() {
 }
 
 SDL_AppResult add_image(char *name, char *fileName) {
-  Image image = { "", 0, 0, NULL };
-  SDL_FRect dst;
+  Image image;
   SDL_AppResult result = load_texture(&image, fileName);
 
   if (result != SDL_APP_CONTINUE) {
     return result;
   }
 
-  SDL_GetTextureSize(image.texture, &dst.w, &dst.h);
+  SDL_GetTextureSize(image.texture, &image.dst.w, &image.dst.h);
 
   image.name = name;
-  image.width = dst.w;
-  image.height = dst.h;
 
   int index = next_index();
-
   images[index] = image;
 
   return SDL_APP_CONTINUE;
@@ -93,5 +85,9 @@ void image_close() {
     if (images[i].texture != NULL) {
       SDL_DestroyTexture(images[i].texture);
     }
+
+    /*if (images[i].name != NULL) {
+      SDL_free(images[i].name);
+    }*/
   }
 }
