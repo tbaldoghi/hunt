@@ -14,7 +14,7 @@ typedef struct {
 } Text;
 
 Text texts[BUFFER_SIZE];
-
+Text newText;
 int next_text_index() {
   int counter = 0;
 
@@ -74,16 +74,62 @@ SDL_AppResult add_text(char *name, char *string) {
 }
 
 SDL_AppResult update_text(char *name, char *string) {
+  for (int i = 0; i < BUFFER_SIZE; i++) {
+    if (texts[i].name == NULL) {
+      continue;
+    }
+
+    if (strcmp(texts[i].name, name) == 0) {
+      SDL_Surface *textSurface = NULL;
+      textSurface = TTF_RenderText_Solid(font, string, 0, COLOR);
+      Text *ptr = &texts[i];
+
+      printf("%d\n", ptr->texture);
+      SDL_DestroyTexture(ptr->texture); // This part works.
+      ptr->texture = NULL;
+      printf("%d\n", ptr->texture);
+
+      if (textSurface) {
+        ptr->texture = SDL_CreateTextureFromSurface(renderer, textSurface);
+       // SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, textSurface);
+
+        //memcpy(ptr->texture, texture, sizeof(texture));
+        SDL_GetTextureSize(ptr->texture, &ptr->dst.w, &ptr->dst.h);
+        SDL_DestroySurface(textSurface);
+        //SDL_DestroyTexture(texture);
+      }
+
+      printf("%d\n", texts[i].texture);
+
+      //texts[i].texture = newText.texture; // does nothing
+
+      // printf("%f\n", ptr->dst.w);
+      // printf("%f\n", newText.dst.w);
+      /*printf("%d\n", ptr->texture);
+      printf("%d\n", newText.texture);*/
+      // ptr->texture = newText.texture; // not working
+      //memcpy(ptr->texture, newText.texture, sizeof(newText.texture)); // not working
+      //printf("%d\n", ptr->texture);
+      //memcpy(ptr->dst, newText.dst, sizeof(newText.dst));
+
+      return SDL_APP_CONTINUE;
+    }
+  }
+  /*
   Text text = find_text(name);
   Text newText = create_text(name, string);
 
+  printf("%d\n", text.texture);
+  printf("%d\n", newText.texture);
+  printf("%s\n", text.name);
+
+  text.texture = newText.texture; // not working
   Text *ptr = &text;
-  Text *newPtr = &newText;
+  ptr->texture = newText.texture; // still not working
 
-  ptr->name = newPtr->name;
-  ptr->texture = newPtr->texture;
-  ptr->dst = newPtr->dst;
-
+  printf("%d\n", text.texture);
+  printf("%d\n", newText.texture);
+*/
   return SDL_APP_CONTINUE;
 }
 

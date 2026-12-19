@@ -20,7 +20,7 @@ SDL_AppResult app_base_init(char *title, int window_width, int window_height, in
   SDL_SetRenderLogicalPresentation(renderer, viewport_width, viewport_height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
   SDL_SetDefaultTextureScaleMode(renderer, SDL_SCALEMODE_NEAREST);
   SDL_SetRenderScale(renderer, scale, scale);
-  SDL_SetWindowFullscreen(window, true);
+  SDL_SetWindowFullscreen(window, false);
 
   font_init();
 

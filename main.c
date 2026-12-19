@@ -76,12 +76,14 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
   castNetText = find_text("inventory_cast_net");
   add_text("inventory_stone", "Stone: 2");
   stoneText = find_text("inventory_stone");
+  printf("%d\n", stoneText.texture);
   add_text("inventory_antidote", "Antidote: 2");
   antidoteText = find_text("inventory_antidote");
   add_text("inventory_whip", "Whip: 1");
   whipText = find_text("inventory_whip");
 
-  update_text("inventory_stone", "Idk");
+  update_text("inventory_stone", "Something else");
+  printf("%d\n", stoneText.texture);
 
   create_board();
 
